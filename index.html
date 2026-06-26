@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitCore – Personal Fitness Assistant</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app">
+
+  <!-- ── Top Bar ── -->
+  <div class="topbar">
+    <div class="logo">FIT<span>CORE</span></div>
+    <div class="date-tag" id="dateTag"></div>
+  </div>
+
+  <!-- ── Tabs ── -->
+  <div class="tabs">
+    <button class="tab active"  onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="tab"         onclick="switchTab('workout')">Workout</button>
+    <button class="tab"         onclick="switchTab('nutrition')">Nutrition</button>
+    <button class="tab"         onclick="switchTab('progress')">Progress</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ════════════════════════════════════════════════
+         DASHBOARD PANE
+    ════════════════════════════════════════════════ -->
+    <div class="pane active" id="pane-dashboard">
+
+      <div class="grid3">
+        <!-- Calories -->
+        <div class="card">
+          <div class="card-title">Today's Calories</div>
+          <div class="big-num" id="dash-cal">1,640</div>
+          <div class="big-unit">/ <span id="dash-goal-disp">2,200</span> kcal</div>
+          <div class="pbar-wrap">
+            <div class="pbar-track">
+              <div class="pbar-fill fill-green" id="dash-cal-bar" style="width:74%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weight -->
+        <div class="card">
+          <div class="card-title">Body Weight</div>
+          <div class="big-num" id="dash-weight">68.4</div>
+          <div class="big-unit">kg · last logged today</div>
+          <div style="margin-top:10px;font-size:12px;color:var(--accent)" id="dash-trend">↓ 0.8 kg this week</div>
+        </div>
+
+        <!-- Today's Workout -->
+        <div class="card">
+          <div class="card-title">Workout Today</div>
+          <div class="big-num" style="font-size:22px;margin-top:4px" id="dash-day-type">
+            Push <span class="tag tag-push">Day</span>
+          </div>
+          <div class="big-unit" style="margin-top:8px">6 exercises · ~55 min</div>
+          <button class="btn btn-accent" style="margin-top:12px;width:100%;font-size:12px"
+                  onclick="switchTab('workout')">Start →</button>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <!-- Macros -->
+        <div class="card">
+          <div class="card-title">Macros Today</div>
+          <div class="macro-row">
+            <div class="macro-box">
+              <div class="macro-val" style="color:var(--accent)"  id="dash-p">138</div>
+              <div class="macro-name">Protein g</div>
+            </div>
+            <div class="macro-box">
+              <div class="macro-val" style="color:var(--accent2)" id="dash-c">172</div>
+              <div class="macro-name">Carbs g</div>
+            </div>
+            <div class="macro-box">
+              <div class="macro-val" style="color:#f59e0b"        id="dash-f">48</div>
+              <div class="macro-name">Fat g</div>
+            </div>
+          </div>
+          <div class="pbar-wrap" style="margin-top:14px">
+            <div class="pbar-label"><span>Protein</span><span id="p-lbl">138 / 175g</span></div>
+            <div class="pbar-track"><div class="pbar-fill fill-green"  id="p-bar" style="width:79%"></div></div>
+          </div>
+          <div class="pbar-wrap" style="margin-top:8px">
+            <div class="pbar-label"><span>Carbs</span><span id="c-lbl">172 / 220g</span></div>
+            <div class="pbar-track"><div class="pbar-fill fill-purple" id="c-bar" style="width:78%"></div></div>
+          </div>
+          <div class="pbar-wrap" style="margin-top:8px">
+            <div class="pbar-label"><span>Fat</span><span id="f-lbl">48 / 65g</span></div>
+            <div class="pbar-track"><div class="pbar-fill fill-orange" id="f-bar" style="width:74%"></div></div>
+          </div>
+        </div>
+
+        <!-- Weekly Split -->
+        <div class="card">
+          <div class="card-title">Weekly Split</div>
+          <div id="weekly-split"></div>
+        </div>
+      </div>
+
+    </div><!-- /pane-dashboard -->
+
+
+    <!-- ════════════════════════════════════════════════
+         WORKOUT PANE
+    ════════════════════════════════════════════════ -->
+    <div class="pane" id="pane-workout">
+
+      <div class="card card-full">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="section-hdr" style="margin:0" id="workout-title">Today · Push Day</div>
+          <div id="timer-display"
+               style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent);cursor:pointer;user-select:none"
+               onclick="toggleTimer()">▶ 00:00</div>
+        </div>
+        <div id="exercise-list"></div>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-accent" onclick="completeWorkout()">Complete Workout</button>
+          <button class="btn btn-ghost"  onclick="changeDay()">Next Day</button>
+        </div>
+      </div>
+
+      <div class="card card-full">
+        <div class="card-title">Weekly Plan</div>
+        <div id="week-plan-list"></div>
+      </div>
+
+    </div><!-- /pane-workout -->
+
+
+    <!-- ════════════════════════════════════════════════
+         NUTRITION PANE
+    ════════════════════════════════════════════════ -->
+    <div class="pane" id="pane-nutrition">
+
+      <!-- Calorie Dial -->
+      <div class="card card-full">
+        <div class="card-title">Calorie Budget</div>
+        <div class="dial-wrap">
+          <svg width="90" height="90" viewBox="0 0 90 90" style="flex-shrink:0">
+            <circle cx="45" cy="45" r="38" fill="none" stroke="#2a3040" stroke-width="7"/>
+            <circle id="dial-arc" cx="45" cy="45" r="38" fill="none" stroke="#00e5a0" stroke-width="7"
+              stroke-dasharray="238.76" stroke-dashoffset="62" stroke-linecap="round"
+              transform="rotate(-90 45 45)"/>
+            <text id="dial-pct" x="45" y="49" text-anchor="middle"
+                  font-family="JetBrains Mono" font-size="11" fill="#e8eaf0" font-weight="600">74%</text>
+          </svg>
+          <div class="dial-info">
+            <div class="dial-remain" id="cal-remain">560</div>
+            <div class="dial-sub">kcal remaining today</div>
+            <div class="dial-breakdown">
+              <div class="dial-item">Goal: <span id="cal-goal">2,200</span> kcal</div>
+              <div class="dial-item">Eaten: <span id="cal-eaten">1,640</span> kcal</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log Meal -->
+      <div class="card card-full">
+        <div class="card-title">Log a Meal</div>
+        <div class="input-row">
+          <input class="inp" id="food-name" placeholder="Food (e.g. Rice + Dal)" style="min-width:160px"/>
+          <input class="inp" id="food-cal"  placeholder="kcal"      style="width:80px;flex:none" type="number"/>
+          <input class="inp" id="food-p"    placeholder="Protein g"  style="width:90px;flex:none" type="number"/>
+          <input class="inp" id="food-c"    placeholder="Carbs g"    style="width:80px;flex:none" type="number"/>
+          <input class="inp" id="food-f"    placeholder="Fat g"      style="width:75px;flex:none" type="number"/>
+          <button class="btn btn-accent" onclick="logMeal()">Log</button>
+        </div>
+      </div>
+
+      <!-- Meal Log -->
+      <div class="card card-full">
+        <div class="card-title">Today's Meals</div>
+        <div id="meal-log"></div>
+      </div>
+
+    </div><!-- /pane-nutrition -->
+
+
+    <!-- ════════════════════════════════════════════════
+         PROGRESS PANE
+    ════════════════════════════════════════════════ -->
+    <div class="pane" id="pane-progress">
+
+      <!-- Log Weight -->
+      <div class="card card-full">
+        <div class="card-title">Log Today's Weight</div>
+        <div class="input-row">
+          <input class="inp" id="weight-inp" placeholder="Weight in kg (e.g. 68.2)" type="number" step="0.1"/>
+          <input class="inp" id="note-inp"   placeholder="Note (optional)"/>
+          <button class="btn btn-accent" onclick="logWeight()">Save</button>
+        </div>
+      </div>
+
+      <!-- Weight History -->
+      <div class="card card-full">
+        <div class="card-title">Weight History</div>
+        <div class="log-row" style="border-bottom:1px solid var(--border)">
+          <div class="log-date"   style="color:var(--muted);font-size:10px">DATE</div>
+          <div class="log-weight" style="color:var(--muted);font-size:10px">WEIGHT</div>
+          <div class="log-note"   style="color:var(--muted);font-size:10px">NOTE</div>
+          <div class="trend"      style="color:var(--muted);font-size:10px">ΔCHANGE</div>
+        </div>
+        <div id="weight-log"></div>
+      </div>
+
+      <!-- Chart -->
+      <div class="card card-full">
+        <div class="card-title">Progress Chart</div>
+        <canvas id="progress-chart" height="140" style="width:100%;display:block"></canvas>
+      </div>
+
+    </div><!-- /pane-progress -->
+
+  </div><!-- /content -->
+</div><!-- /app -->
+
+<script src="app.js"></script>
+</body>
+</html>
